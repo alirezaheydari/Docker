@@ -1,10 +1,16 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
+COPY pyproject.toml requirements.txt ./
+RUN pip wheel --no-deps --wheel-dir wheels . 
 
-COPY src/mysite mysite
+FROM python:3.12-slim as runner
+
+COPY --from=builder /app/wheels /wheels
+
+RUN pip install -no-cache /wheels/* & rm -rf wheels
+
+EXPOSE 8000
 
 CMD ["uvicorn", "mysite.main:app", "--host", "0.0.0.0", "--port", "8000"] 
