@@ -3,9 +3,12 @@ FROM python:3.12-slim AS builder
 WORKDIR /app
 
 COPY pyproject.toml requirements.txt ./
-RUN pip wheel --no-deps --wheel-dir wheels . 
+RUN pip wheel --no-deps --wheel-dir wheels -r requirements.txt
 
-FROM python:3.12-slim as runner
+COPY src src
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir wheels .
+
+FROM python:3.12-slim AS runner
 
 COPY --from=builder /app/wheels /wheels
 
