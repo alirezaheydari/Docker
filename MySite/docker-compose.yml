@@ -9,6 +9,10 @@ services:
       target: runner
     ports:
       - 8000:8000
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - ongodb
     
   frontend:
     image: mysite-frontend
@@ -20,8 +24,22 @@ services:
     ports:
       - 80:80
 
-  monogodb:
-    image: monogo:7.0.12
+  mongodb:
+    image: mongo:latest
     container_name: mysite-mongodb
     volumes:
       - mongodb-data:/data/db
+    env_file:
+      - ./mongodb/.env  
+
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - 8081:8081
+    container_name: mysite-mongo-express
+    env_file:
+      - ./mongo-express/.env
+
+
+volumes:
+  mongodb-data:
